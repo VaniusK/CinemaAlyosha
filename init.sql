@@ -8,3 +8,4 @@ CREATE SCHEMA public;
 \i scripts/05_query_2.sql
 \i scripts/06_query_3.sql
 \i scripts/07_query_4.sql
+\i scripts/08_view_1.sql

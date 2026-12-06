@@ -9,3 +9,4 @@ CREATE SCHEMA public;
 \i scripts/06_query_3.sql
 \i scripts/07_query_4.sql
 \i scripts/08_view_1.sql
+\i scripts/09_view_2.sql

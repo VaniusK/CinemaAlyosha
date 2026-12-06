@@ -1,0 +1,5 @@
+CREATE TABLE halls (
+    id SERIAL PRIMARY KEY,
+    hall_number INTEGER NOT NULL UNIQUE,
+    capacity INTEGER NOT NULL
+);

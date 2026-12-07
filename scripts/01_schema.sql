@@ -12,7 +12,8 @@ CREATE TABLE movies (
     genre VARCHAR(100) NOT NULL,
     duration_minutes INT NOT NULL CHECK (duration_minutes > 0),
     age_rating INT NOT NULL CHECK (age_rating > -1),
-    premiere_date DATE NOT NULL
+    premiere_date DATE NOT NULL,
+    end_date DATE CHECK (end_date >= premiere_date)
 );
 
 CREATE TABLE sessions (

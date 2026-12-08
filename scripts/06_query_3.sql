@@ -5,6 +5,7 @@ WITH daily_attendance AS (
     FROM sessions s
     LEFT JOIN tickets t ON t.session_id = s.session_id
         AND t.status = 'использован'
+    WHERE s.start_time::DATE < CURRENT_DATE
     GROUP BY s.start_time::DATE
 )
 SELECT

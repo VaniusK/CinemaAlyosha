@@ -100,7 +100,6 @@ WITH session_data AS MATERIALIZED (
     SELECT
         s.session_id,
         s.start_time,
-        s.base_price,
         m.duration_minutes,
         m.age_rating,
         h.total_seats,
@@ -155,28 +154,33 @@ WITH session_data AS MATERIALIZED (
         END AS status
     FROM occupied_seats os
     LEFT JOIN viewers v ON v.viewer_id = os.viewer_id
+), point_payments AS (
+    SELECT DISTINCT ON (td.viewer_id)
+        td.session_id,
+        td.seat_index,
+        LEAST(v.loyalty_points, 100) AS points_spent
+    FROM ticket_data td
+    JOIN viewers v ON v.viewer_id = td.viewer_id
+    WHERE td.status IN ('оплачен', 'использован') AND v.loyalty_points > 0
+    ORDER BY td.viewer_id, RANDOM()
 )
 
 -- Билеты
 INSERT INTO tickets (session_id, viewer_id, row_number, seat_number, ticket_type,
-                     status, sales_channel, final_price, points_spent, purchase_time)
+                     status, sales_channel, points_spent, purchase_time)
 SELECT
-    session_id,
-    viewer_id,
-    (seat_index - 1) / 10 + 1,
-    (seat_index - 1) % 10 + 1,
-    ticket_type,
-    status,
+    td.session_id,
+    td.viewer_id,
+    (td.seat_index - 1) / 10 + 1,
+    (td.seat_index - 1) % 10 + 1,
+    td.ticket_type,
+    td.status,
     CASE WHEN RANDOM() < 0.65 THEN 'онлайн' ELSE 'касса' END,
-    base_price * CASE ticket_type
-        WHEN 'детский' THEN 0.7
-        WHEN 'льготный' THEN 0.8
-        ELSE 1
-    END,
-    0,
-    LEAST(start_time, CURRENT_TIMESTAMP) - (1 + RANDOM() * 72) * INTERVAL '1 hour'
-FROM ticket_data
-WHERE viewer_id IS NOT NULL OR status <> 'забронирован';
+    COALESCE(pp.points_spent, 0),
+    LEAST(td.start_time, CURRENT_TIMESTAMP) - (1 + RANDOM() * 72) * INTERVAL '1 hour'
+FROM ticket_data td
+LEFT JOIN point_payments pp USING (session_id, seat_index)
+WHERE td.viewer_id IS NOT NULL OR td.status <> 'забронирован';
 
 WITH watched_movies AS (
     SELECT

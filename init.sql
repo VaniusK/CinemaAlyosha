@@ -2,8 +2,8 @@ DROP SCHEMA public CASCADE;
 CREATE SCHEMA public;
 
 \i scripts/01_schema.sql
-\i scripts/03_triggers.sql
-\i scripts/02_seed.sql
+\i scripts/02_triggers.sql
+\i scripts/03_seed.sql
 \i scripts/04_query_1.sql
 \i scripts/05_query_2.sql
 \i scripts/06_query_3.sql
